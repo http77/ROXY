@@ -122,19 +122,62 @@ window.handleBulkRowImage = async function (fileInput) {
 // =====================================
 // CUSTOM CATEGORIES (ADD / LOAD / DELETE)
 // =====================================
-window.availableCategories = window.availableCategories || ["Shirt", "PANT", "T SHIRT"];
-window.customCategoryDocs = window.customCategoryDocs || [];
+window.availableCategories = ["Shirt", "PANT", "T SHIRT"];
+window.customCategoryDocs = [];
 
-function syncCategoryState(docsList) {
-    const base = ["Shirt", "PANT", "T SHIRT"];
-    window.customCategoryDocs = docsList;
-    const extraNames = docsList.map(c => c.name);
-    window.availableCategories = [...base, ...extraNames.filter(n => !base.includes(n))];
+function renderAdminCategoryUI() {
+    const baseCats = ["Shirt", "PANT", "T SHIRT"];
+    const customNames = (window.customCategoryDocs || []).map(c => c.name);
+    const mergedCats = [...baseCats, ...customNames.filter(n => !baseCats.includes(n))];
+    window.availableCategories = mergedCats;
 
-    if (typeof window.renderCategoryOptions === "function") {
-        window.renderCategoryOptions();
+    // 1. Update Product Upload Category Dropdown (#prodCategory)
+    const prodCatSelect = document.getElementById("prodCategory");
+    if (prodCatSelect) {
+        const previousSelection = prodCatSelect.value;
+        prodCatSelect.innerHTML = mergedCats
+            .map(cat => `<option value="${cat}">${cat}</option>`)
+            .join("");
+
+        if (previousSelection && mergedCats.includes(previousSelection)) {
+            prodCatSelect.value = previousSelection;
+        }
+    }
+
+    // 2. Update Bulk Upload Category Dropdowns (.bulk-category)
+    const bulkCatSelects = document.querySelectorAll(".bulk-category");
+    bulkCatSelects.forEach(sel => {
+        const prevVal = sel.value;
+        sel.innerHTML = mergedCats
+            .map(cat => `<option value="${cat}">${cat}</option>`)
+            .join("");
+        if (prevVal && mergedCats.includes(prevVal)) {
+            sel.value = prevVal;
+        }
+    });
+
+    // 3. Update Custom Category Chips + Delete Buttons (#customCategoryList)
+    const customListEl = document.getElementById("customCategoryList");
+    if (customListEl) {
+        if (!window.customCategoryDocs || window.customCategoryDocs.length === 0) {
+            customListEl.innerHTML = `<span style="font-size:12px;color:#94a3b8;">No custom categories added yet.</span>`;
+        } else {
+            customListEl.innerHTML = window.customCategoryDocs
+                .map(item => {
+                    const safeName = String(item.name).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    return `
+                        <span class="cat-chip" style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-size:12px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#f0f9ff;">
+                            <span>${item.name}</span>
+                            <button type="button" title="Delete ${safeName}" onclick="deleteCustomCategory('${item.id}', '${safeName}')" style="width:auto;margin:0;padding:2px 6px;background:rgba(239,68,68,0.22);color:#fca5a5;border-radius:999px;font-size:11px;line-height:1.2;box-shadow:none;">✕ Delete</button>
+                        </span>
+                    `;
+                })
+                .join("");
+        }
     }
 }
+
+window.renderCategoryOptions = renderAdminCategoryUI;
 
 async function loadCustomCategories() {
     try {
@@ -143,10 +186,15 @@ async function loadCustomCategories() {
         snap.forEach((docSnap) => {
             const d = docSnap.data();
             if (d && d.name) {
-                docsList.push({ id: docSnap.id, name: String(d.name).trim() });
+                docsList.push({
+                    id: docSnap.id,
+                    name: String(d.name).trim()
+                });
             }
         });
-        syncCategoryState(docsList);
+
+        window.customCategoryDocs = docsList;
+        renderAdminCategoryUI();
     } catch (error) {
         console.error("Error loading custom categories:", error);
     }
@@ -155,7 +203,7 @@ async function loadCustomCategories() {
 document.getElementById("addCategoryBtn")?.addEventListener("click", async function () {
     const input = document.getElementById("newCategoryInput");
     if (!input) {
-        alert("❌ Category input box not found!");
+        alert("❌ Category input box (#newCategoryInput) not found!");
         return;
     }
 
@@ -166,8 +214,9 @@ document.getElementById("addCategoryBtn")?.addEventListener("click", async funct
         return;
     }
 
-    const currentList = window.availableCategories || ["Shirt", "PANT", "T SHIRT"];
-    const exists = currentList.some(c => c.toLowerCase() === catName.toLowerCase());
+    const exists = (window.availableCategories || []).some(
+        c => c.toLowerCase() === catName.toLowerCase()
+    );
     if (exists) {
         alert(`❌ "${catName}" category already exists!`);
         return;
@@ -185,15 +234,16 @@ document.getElementById("addCategoryBtn")?.addEventListener("click", async funct
             createdAt: new Date()
         });
 
-        const updatedDocs = [
+        window.customCategoryDocs = [
             ...(window.customCategoryDocs || []),
             { id: docRef.id, name: catName }
         ];
-        syncCategoryState(updatedDocs);
 
-        const catSelect = document.getElementById("prodCategory");
-        if (catSelect) {
-            catSelect.value = catName;
+        renderAdminCategoryUI();
+
+        const prodCatSelect = document.getElementById("prodCategory");
+        if (prodCatSelect) {
+            prodCatSelect.value = catName;
         }
 
         input.value = "";
@@ -211,7 +261,7 @@ document.getElementById("addCategoryBtn")?.addEventListener("click", async funct
 
 window.deleteCustomCategory = async function (docId, catName) {
     if (!docId) {
-        alert("❌ Category ID missing! Please refresh and try again.");
+        alert("❌ Category ID missing! Please refresh admin panel and try again.");
         return;
     }
 
@@ -219,8 +269,10 @@ window.deleteCustomCategory = async function (docId, catName) {
 
     try {
         await deleteDoc(doc(db, "categories", String(docId)));
-        const remainingDocs = (window.customCategoryDocs || []).filter(item => item.id !== docId);
-        syncCategoryState(remainingDocs);
+        window.customCategoryDocs = (window.customCategoryDocs || []).filter(
+            item => item.id !== docId
+        );
+        renderAdminCategoryUI();
         alert(`✅ Category "${catName}" deleted!`);
     } catch (error) {
         console.error("Error deleting category:", error);
@@ -228,6 +280,7 @@ window.deleteCustomCategory = async function (docId, catName) {
     }
 };
 
+    
 // =====================================
 // ADMIN LOGIN
 // =====================================
