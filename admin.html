@@ -333,7 +333,7 @@ button:hover {
 }
 
 .custom-cat-box {
-    display: none;
+    display: block;
     margin-top: 8px;
     padding: 12px;
     border-radius: 12px;
@@ -341,7 +341,11 @@ button:hover {
     border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
-.custom-cat-box.open {
+.custom-cat-label {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
     display: block;
 }
 
@@ -732,7 +736,7 @@ tr:last-child td {
             <header class="topbar">
                 <div class="topbar-title">
                     <h2 id="activeSectionTitle">ড্যাশবোর্ড — প্রোডাক্ট আপলোড</h2>
-                    <p id="activeSectionSubtitle">নতুন সিঙ্গেল প্রোডাক্ট আপলোড করুন</p>
+                    <p id="activeSectionSubtitle">গ্যালারি থেকে ছবি নিয়ে নতুন প্রোডাক্ট আপলোড করুন</p>
                 </div>
                 <button class="menu-toggle-btn" onclick="toggleSidebar()">☰ Menu</button>
             </header>
@@ -748,7 +752,7 @@ tr:last-child td {
                     <input type="number" id="prodPrice" placeholder="Regular Price (e.g. 750)">
                     <input type="number" id="prodDiscountPrice" placeholder="Discount Price (Optional e.g. 600)">
 
-                    <!-- Category with + button -->
+                    <!-- Category with + button & Add/Delete box -->
                     <div>
                         <div class="category-row">
                             <select id="prodCategory">
@@ -756,12 +760,13 @@ tr:last-child td {
                                 <option value="PANT">PANT</option>
                                 <option value="T SHIRT">T SHIRT</option>
                             </select>
-                            <button type="button" class="plus-cat-btn" title="Add or manage custom category" onclick="toggleCustomCategoryBox()">+</button>
+                            <button type="button" class="plus-cat-btn" title="Focus new category input" onclick="focusNewCategory()">+</button>
                         </div>
 
                         <div id="customCategoryBox" class="custom-cat-box">
+                            <span class="custom-cat-label">নতুন ক্যাটাগরি যোগ করুন বা ডিলিট করুন:</span>
                             <div class="custom-cat-input-wrap">
-                                <input type="text" id="newCategoryInput" placeholder="New category (e.g. Winter, Underwear)">
+                                <input type="text" id="newCategoryInput" placeholder="Category name (e.g. Hoodie)">
                                 <button type="button" id="addCategoryBtn">Add</button>
                             </div>
                             <div id="customCategoryList" class="custom-cat-list"></div>
@@ -794,7 +799,7 @@ tr:last-child td {
             <section id="manageProductSection" class="section-content">
                 <div class="section-header">
                     <h3>⚙️ Manage Existing Products & Stock</h3>
-                    <p>Update size/overall stock out status or discount price for uploaded products.</p>
+                    <p>Update stock status, discount price, or delete finished products.</p>
                 </div>
                 <div class="table-wrap">
                     <table>
@@ -850,7 +855,6 @@ tr:last-child td {
                     <button type="button" class="secondary-btn" onclick="addBulkRow()">+ Add 1 Row</button>
                     <button type="button" class="secondary-btn" onclick="addBulkRows(5)">+ Add 5 Rows</button>
                     <button type="button" class="secondary-btn" onclick="resetBulkRows(8)">Reset to 8 Rows</button>
-                    <button type="button" class="secondary-btn" onclick="toggleCustomCategoryBox()">+ Manage Categories</button>
                 </div>
 
                 <div class="table-wrap">
@@ -887,7 +891,7 @@ tr:last-child td {
         },
         manageProductSection: {
             title: "ড্যাশবোর্ড — প্রোডাক্ট ম্যানেজমেন্ট",
-            subtitle: "স্টক আউট (ফুল বা সাইজ অনুযায়ী) ও ডিসকাউন্ট প্রাইস আপডেট করুন"
+            subtitle: "স্টক, ডিসকাউন্ট আপডেট বা শেষ হওয়া প্রোডাক্ট ডিলিট করুন"
         },
         orderSection: {
             title: "ড্যাশবোর্ড — অর্ডারস",
@@ -937,17 +941,15 @@ tr:last-child td {
         overlay.classList.toggle('show', shouldOpen);
     }
 
-    function toggleCustomCategoryBox() {
-        const box = document.getElementById('customCategoryBox');
-        if (!box) return;
-        box.classList.toggle('open');
-        if (box.classList.contains('open')) {
-            showSection('uploadSection');
-            document.getElementById('newCategoryInput')?.focus();
+    function focusNewCategory() {
+        const input = document.getElementById('newCategoryInput');
+        if (input) {
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
         }
     }
 
-    function renderCategoryOptions() {
+    window.renderCategoryOptions = function() {
         const singleSelect = document.getElementById('prodCategory');
         const currentSingleVal = singleSelect ? singleSelect.value : 'Shirt';
 
@@ -979,12 +981,12 @@ tr:last-child td {
                 listEl.innerHTML = customCategoryDocs.map(item => `
                     <span class="cat-chip">
                         <span>${item.name}</span>
-                        <button type="button" title="Delete category" onclick="deleteCustomCategory('${item.id}', '${item.name.replace(/'/g, "\\'")}')">✕</button>
+                        <button type="button" title="Delete category" onclick="deleteCustomCategory('${item.id}', '${item.name.replace(/'/g, "\\'")}')">✕ Delete</button>
                     </span>
                 `).join('');
             }
         }
-    }
+    };
 
     function createBulkRowHtml(rowNum) {
         const catOptions = availableCategories
@@ -1070,7 +1072,7 @@ tr:last-child td {
     }
 
     resetBulkRows(8);
-    renderCategoryOptions();
+    window.renderCategoryOptions();
 </script>
 
 <script type="module" src="admin.js"></script>

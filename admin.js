@@ -125,20 +125,20 @@ window.handleBulkRowImage = async function (fileInput) {
 async function loadCustomCategories() {
     try {
         const snap = await getDocs(collection(db, "categories"));
-        customCategoryDocs = [];
+        window.customCategoryDocs = [];
         snap.forEach((docSnap) => {
             const d = docSnap.data();
             if (d && d.name) {
-                customCategoryDocs.push({ id: docSnap.id, name: d.name });
+                window.customCategoryDocs.push({ id: docSnap.id, name: d.name });
             }
         });
 
         const base = ["Shirt", "PANT", "T SHIRT"];
-        const extraNames = customCategoryDocs.map(c => c.name);
-        availableCategories = [...base, ...extraNames.filter(n => !base.includes(n))];
+        const extraNames = window.customCategoryDocs.map(c => c.name);
+        window.availableCategories = [...base, ...extraNames.filter(n => !base.includes(n))];
 
-        if (typeof renderCategoryOptions === "function") {
-            renderCategoryOptions();
+        if (typeof window.renderCategoryOptions === "function") {
+            window.renderCategoryOptions();
         }
     } catch (error) {
         console.error("Error loading custom categories:", error);
@@ -155,7 +155,8 @@ document.getElementById("addCategoryBtn")?.addEventListener("click", async funct
         return;
     }
 
-    const exists = availableCategories.some(c => c.toLowerCase() === catName.toLowerCase());
+    const currentList = window.availableCategories || ["Shirt", "PANT", "T SHIRT"];
+    const exists = currentList.some(c => c.toLowerCase() === catName.toLowerCase());
     if (exists) {
         alert("This category already exists!");
         return;
@@ -168,7 +169,8 @@ document.getElementById("addCategoryBtn")?.addEventListener("click", async funct
         });
         input.value = "";
         await loadCustomCategories();
-        document.getElementById("prodCategory").value = catName;
+        const catSelect = document.getElementById("prodCategory");
+        if (catSelect) catSelect.value = catName;
         alert(`✅ Category "${catName}" added!`);
     } catch (error) {
         console.error("Error adding category:", error);
