@@ -122,24 +122,31 @@ window.handleBulkRowImage = async function (fileInput) {
 // =====================================
 // CUSTOM CATEGORIES (ADD / LOAD / DELETE)
 // =====================================
+window.availableCategories = window.availableCategories || ["Shirt", "PANT", "T SHIRT"];
+window.customCategoryDocs = window.customCategoryDocs || [];
+
+function syncCategoryState(docsList) {
+    const base = ["Shirt", "PANT", "T SHIRT"];
+    window.customCategoryDocs = docsList;
+    const extraNames = docsList.map(c => c.name);
+    window.availableCategories = [...base, ...extraNames.filter(n => !base.includes(n))];
+
+    if (typeof window.renderCategoryOptions === "function") {
+        window.renderCategoryOptions();
+    }
+}
+
 async function loadCustomCategories() {
     try {
         const snap = await getDocs(collection(db, "categories"));
-        window.customCategoryDocs = [];
+        const docsList = [];
         snap.forEach((docSnap) => {
             const d = docSnap.data();
             if (d && d.name) {
-                window.customCategoryDocs.push({ id: docSnap.id, name: d.name });
+                docsList.push({ id: docSnap.id, name: String(d.name).trim() });
             }
         });
-
-        const base = ["Shirt", "PANT", "T SHIRT"];
-        const extraNames = window.customCategoryDocs.map(c => c.name);
-        window.availableCategories = [...base, ...extraNames.filter(n => !base.includes(n))];
-
-        if (typeof window.renderCategoryOptions === "function") {
-            window.renderCategoryOptions();
-        }
+        syncCategoryState(docsList);
     } catch (error) {
         console.error("Error loading custom categories:", error);
     }
@@ -147,47 +154,77 @@ async function loadCustomCategories() {
 
 document.getElementById("addCategoryBtn")?.addEventListener("click", async function () {
     const input = document.getElementById("newCategoryInput");
-    if (!input) return;
+    if (!input) {
+        alert("❌ Category input box not found!");
+        return;
+    }
 
     const catName = input.value.trim();
     if (!catName) {
-        alert("Please enter a category name!");
+        alert("❌ Please enter a category name!");
+        input.focus();
         return;
     }
 
     const currentList = window.availableCategories || ["Shirt", "PANT", "T SHIRT"];
     const exists = currentList.some(c => c.toLowerCase() === catName.toLowerCase());
     if (exists) {
-        alert("This category already exists!");
+        alert(`❌ "${catName}" category already exists!`);
         return;
     }
 
+    const addBtn = document.getElementById("addCategoryBtn");
+    if (addBtn) {
+        addBtn.disabled = true;
+        addBtn.textContent = "Adding...";
+    }
+
     try {
-        await addDoc(collection(db, "categories"), {
+        const docRef = await addDoc(collection(db, "categories"), {
             name: catName,
             createdAt: new Date()
         });
-        input.value = "";
-        await loadCustomCategories();
+
+        const updatedDocs = [
+            ...(window.customCategoryDocs || []),
+            { id: docRef.id, name: catName }
+        ];
+        syncCategoryState(updatedDocs);
+
         const catSelect = document.getElementById("prodCategory");
-        if (catSelect) catSelect.value = catName;
+        if (catSelect) {
+            catSelect.value = catName;
+        }
+
+        input.value = "";
         alert(`✅ Category "${catName}" added!`);
     } catch (error) {
         console.error("Error adding category:", error);
-        alert("❌ Failed to add category: " + error.message);
+        alert(`❌ Failed to add category (${error.code || "error"}): ${error.message}`);
+    } finally {
+        if (addBtn) {
+            addBtn.disabled = false;
+            addBtn.textContent = "Add";
+        }
     }
 });
 
 window.deleteCustomCategory = async function (docId, catName) {
+    if (!docId) {
+        alert("❌ Category ID missing! Please refresh and try again.");
+        return;
+    }
+
     if (!confirm(`Delete custom category "${catName}"?`)) return;
 
     try {
-        await deleteDoc(doc(db, "categories", docId));
-        await loadCustomCategories();
+        await deleteDoc(doc(db, "categories", String(docId)));
+        const remainingDocs = (window.customCategoryDocs || []).filter(item => item.id !== docId);
+        syncCategoryState(remainingDocs);
         alert(`✅ Category "${catName}" deleted!`);
     } catch (error) {
         console.error("Error deleting category:", error);
-        alert("❌ Failed to delete category: " + error.message);
+        alert(`❌ Failed to delete category (${error.code || "error"}): ${error.message}`);
     }
 };
 
