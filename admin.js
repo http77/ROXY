@@ -33,6 +33,163 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 
 // =====================================
+// HELPER: COMPRESS GALLERY IMAGE
+// =====================================
+function compressImageFile(file, maxWidth = 650, quality = 0.65) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = new Image();
+            img.onload = function () {
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+                resolve(compressedDataUrl);
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+// Single gallery upload trigger & handler
+document.getElementById("pickSingleImgBtn")?.addEventListener("click", function () {
+    document.getElementById("prodImgFile")?.click();
+});
+
+document.getElementById("prodImgFile")?.addEventListener("change", async function (e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+        const compressedBase64 = await compressImageFile(file, 700, 0.7);
+        document.getElementById("prodImg").value = compressedBase64;
+
+        const previewBox = document.getElementById("singleImgPreviewBox");
+        const previewImg = document.getElementById("singleImgPreview");
+        const previewName = document.getElementById("singleImgName");
+
+        if (previewImg) previewImg.src = compressedBase64;
+        if (previewName) previewName.textContent = file.name;
+        if (previewBox) previewBox.classList.add("show");
+    } catch (err) {
+        console.error("Image compression error:", err);
+        alert("❌ Could not process selected image.");
+    }
+});
+
+// Bulk row gallery image handler
+window.handleBulkRowImage = async function (fileInput) {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+
+    const cell = fileInput.closest(".bulk-img-cell");
+    const hiddenImg = cell?.querySelector(".bulk-img");
+    const thumb = cell?.querySelector(".bulk-thumb");
+    const pickBtn = cell?.querySelector(".bulk-pick-btn");
+
+    try {
+        const compressedBase64 = await compressImageFile(file, 600, 0.62);
+        if (hiddenImg) hiddenImg.value = compressedBase64;
+        if (thumb) {
+            thumb.src = compressedBase64;
+            thumb.classList.add("show");
+        }
+        if (pickBtn) {
+            pickBtn.textContent = "✅ Image Added";
+        }
+    } catch (err) {
+        console.error("Bulk image error:", err);
+        alert("❌ Failed to load row image.");
+    }
+};
+
+// =====================================
+// CUSTOM CATEGORIES (ADD / LOAD / DELETE)
+// =====================================
+async function loadCustomCategories() {
+    try {
+        const snap = await getDocs(collection(db, "categories"));
+        customCategoryDocs = [];
+        snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && d.name) {
+                customCategoryDocs.push({ id: docSnap.id, name: d.name });
+            }
+        });
+
+        const base = ["Shirt", "PANT", "T SHIRT"];
+        const extraNames = customCategoryDocs.map(c => c.name);
+        availableCategories = [...base, ...extraNames.filter(n => !base.includes(n))];
+
+        if (typeof renderCategoryOptions === "function") {
+            renderCategoryOptions();
+        }
+    } catch (error) {
+        console.error("Error loading custom categories:", error);
+    }
+}
+
+document.getElementById("addCategoryBtn")?.addEventListener("click", async function () {
+    const input = document.getElementById("newCategoryInput");
+    if (!input) return;
+
+    const catName = input.value.trim();
+    if (!catName) {
+        alert("Please enter a category name!");
+        return;
+    }
+
+    const exists = availableCategories.some(c => c.toLowerCase() === catName.toLowerCase());
+    if (exists) {
+        alert("This category already exists!");
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "categories"), {
+            name: catName,
+            createdAt: new Date()
+        });
+        input.value = "";
+        await loadCustomCategories();
+        document.getElementById("prodCategory").value = catName;
+        alert(`✅ Category "${catName}" added!`);
+    } catch (error) {
+        console.error("Error adding category:", error);
+        alert("❌ Failed to add category: " + error.message);
+    }
+});
+
+window.deleteCustomCategory = async function (docId, catName) {
+    if (!confirm(`Delete custom category "${catName}"?`)) return;
+
+    try {
+        await deleteDoc(doc(db, "categories", docId));
+        await loadCustomCategories();
+        alert(`✅ Category "${catName}" deleted!`);
+    } catch (error) {
+        console.error("Error deleting category:", error);
+        alert("❌ Failed to delete category: " + error.message);
+    }
+};
+
+// =====================================
 // ADMIN LOGIN
 // =====================================
 document.getElementById("loginBtn").addEventListener("click", function () {
@@ -49,6 +206,7 @@ document.getElementById("loginBtn").addEventListener("click", function () {
         alert("✅ Login Successful");
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
+        loadCustomCategories();
         loadOrders();
         loadManageProducts();
     })
@@ -79,7 +237,7 @@ document.getElementById("uploadBtn").addEventListener("click", async function ()
     const img = document.getElementById("prodImg").value.trim();
 
     if (!name || !price || !img) {
-        alert("Please fill in all the product fields!");
+        alert("Please fill in Product Name, Regular Price, and upload an image from gallery!");
         return;
     }
 
@@ -105,6 +263,8 @@ document.getElementById("uploadBtn").addEventListener("click", async function ()
         document.getElementById("prodPrice").value = "";
         if (discountInput) discountInput.value = "";
         document.getElementById("prodImg").value = "";
+        if (document.getElementById("prodImgFile")) document.getElementById("prodImgFile").value = "";
+        document.getElementById("singleImgPreviewBox")?.classList.remove("show");
 
         loadManageProducts();
     } catch (error) {
@@ -129,14 +289,13 @@ document.getElementById("bulkUploadBtn").addEventListener("click", async functio
         const stockStatus = row.querySelector(".bulk-stock").value;
         const img = row.querySelector(".bulk-img").value.trim();
 
-        // Skip completely empty rows
         if (!name && !priceRaw && !discountRaw && !img) {
             continue;
         }
 
         const price = Number(priceRaw);
         if (!name || !price || price <= 0 || !img) {
-            alert(`Row #${i + 1}: Please enter Product Name, valid Regular Price, and Image URL!`);
+            alert(`Row #${i + 1}: Please enter Product Name, valid Regular Price, and upload an Image!`);
             return;
         }
 

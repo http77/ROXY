@@ -882,6 +882,30 @@ const db = getFirestore(app);
 
 let allProducts = [];
 
+async function loadCategoriesOnHome() {
+    try {
+        const container = document.querySelector(".category-container");
+        if (!container) return;
+
+        const defaultCats = ["Shirt", "PANT", "T SHIRT"];
+        const snap = await getDocs(collection(db, "categories"));
+        const customCats = [];
+        snap.forEach((d) => {
+            const name = d.data()?.name;
+            if (name && !defaultCats.includes(name) && !customCats.includes(name)) {
+                customCats.push(name);
+            }
+        });
+
+        const allCats = [...defaultCats, ...customCats];
+        container.innerHTML = allCats.map((cat, idx) => `
+            <button class="cat-btn ${idx === 0 ? 'active' : ''}" onclick="filterCategory('${cat.replace(/'/g, "\\'")}', this)">${cat}</button>
+        `).join('');
+    } catch (err) {
+        console.error("Error loading categories on home:", err);
+    }
+}
+
 async function loadProducts() {
     try {
         const querySnapshot = await getDocs(collection(db, "products"));
@@ -889,6 +913,7 @@ async function loadProducts() {
         querySnapshot.forEach((doc) => {
             allProducts.push(doc.data());
         });
+        await loadCategoriesOnHome();
         displayProducts(allProducts);
     } catch (error) {
         console.error("Error loading products: ", error);
@@ -1111,3 +1136,5 @@ window.addEventListener('DOMContentLoaded', () => {
 
 </body>
 </html>
+```[cite: 5]
+

@@ -14,9 +14,9 @@
 
 :root {
     --bg-dark: #050b14;
-    --panel-bg: rgba(13, 27, 42, 0.85);
-    --sidebar-bg: rgba(8, 18, 32, 0.96);
-    --card-bg: rgba(11, 25, 44, 0.75);
+    --panel-bg: rgba(13, 27, 42, 0.88);
+    --sidebar-bg: rgba(8, 18, 32, 0.97);
+    --card-bg: rgba(11, 25, 44, 0.78);
     --border-sky: rgba(56, 189, 248, 0.25);
     --accent: #38bdf8;
     --accent-deep: #0284c7;
@@ -80,10 +80,10 @@ body {
 input, select {
     width: 100%;
     padding: 12px 14px;
-    margin: 8px 0;
+    margin: 6px 0;
     border-radius: 12px;
     border: 1px solid var(--border-sky);
-    background: rgba(5, 14, 28, 0.9);
+    background: rgba(5, 14, 28, 0.92);
     color: var(--text-main);
     font-size: 15px;
     outline: none;
@@ -105,7 +105,7 @@ button {
     font-weight: 700;
     font-size: 15px;
     cursor: pointer;
-    margin-top: 10px;
+    margin-top: 8px;
     transition: 0.25s ease;
 }
 
@@ -305,6 +305,149 @@ button:hover {
     grid-column: 1 / -1;
 }
 
+/* CATEGORY ROW WITH + BUTTON & CUSTOM DELETE LIST */
+.category-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+
+.category-row select {
+    flex: 1;
+    margin: 0;
+}
+
+.plus-cat-btn {
+    width: 46px;
+    height: 44px;
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-cat-box {
+    display: none;
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(5, 14, 28, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.custom-cat-box.open {
+    display: block;
+}
+
+.custom-cat-input-wrap {
+    display: flex;
+    gap: 8px;
+}
+
+.custom-cat-input-wrap input {
+    flex: 1;
+    margin: 0;
+}
+
+.custom-cat-input-wrap button {
+    width: auto;
+    margin-top: 0;
+    padding: 0 16px;
+    font-size: 13px;
+}
+
+.custom-cat-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--text-main);
+}
+
+.cat-chip button {
+    width: auto;
+    margin: 0;
+    padding: 0 4px;
+    background: transparent;
+    color: #fca5a5;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.cat-chip button:hover {
+    color: #ef4444;
+    transform: none;
+    box-shadow: none;
+}
+
+/* GALLERY UPLOAD BOX */
+.gallery-upload-box {
+    margin: 6px 0;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(56, 189, 248, 0.45);
+    background: rgba(5, 14, 28, 0.8);
+}
+
+.gallery-upload-btn {
+    width: 100%;
+    margin-top: 0;
+    padding: 11px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    box-shadow: none;
+}
+
+.gallery-upload-btn:hover {
+    background: rgba(56, 189, 248, 0.25);
+    transform: none;
+    box-shadow: none;
+}
+
+.single-img-preview {
+    margin-top: 10px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+}
+
+.single-img-preview.show {
+    display: flex;
+}
+
+.single-img-preview img {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--accent);
+}
+
+.single-img-preview span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
 /* TABLES */
 .table-wrap {
     width: 100%;
@@ -378,14 +521,14 @@ tr:last-child td {
 .bulk-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 16px;
 }
 
 .secondary-btn {
     width: auto;
     margin-top: 0;
-    padding: 10px 16px;
+    padding: 10px 14px;
     font-size: 13px;
     border-radius: 10px;
     background: rgba(56, 189, 248, 0.14);
@@ -402,11 +545,50 @@ tr:last-child td {
 
 .bulk-row-input {
     width: 100%;
-    min-width: 120px;
+    min-width: 110px;
     padding: 8px;
     margin: 0;
     font-size: 13px;
     border-radius: 8px;
+}
+
+.bulk-img-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 125px;
+}
+
+.bulk-pick-btn {
+    width: auto;
+    margin-top: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: none;
+}
+
+.bulk-pick-btn:hover {
+    background: rgba(56, 189, 248, 0.28);
+    transform: none;
+    box-shadow: none;
+}
+
+.bulk-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: none;
+    border: 1px solid var(--accent);
+}
+
+.bulk-thumb.show {
+    display: block;
 }
 
 .remove-row-btn {
@@ -433,7 +615,7 @@ tr:last-child td {
     max-width: 320px;
 }
 
-/* RESPONSIVE */
+/* MOBILE RESPONSIVE */
 @media (max-width: 900px) {
     .menu-toggle-btn {
         display: inline-flex;
@@ -445,6 +627,7 @@ tr:last-child td {
         position: fixed;
         left: 0;
         top: 0;
+        width: 250px;
         transform: translateX(-100%);
     }
 
@@ -453,15 +636,40 @@ tr:last-child td {
     }
 
     .main-content {
-        padding: 14px;
+        padding: 12px;
+    }
+
+    .topbar {
+        padding: 12px 14px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+    }
+
+    .topbar-title h2 {
+        font-size: 16px;
+    }
+
+    .topbar-title p {
+        font-size: 12px;
     }
 
     .form-grid {
         grid-template-columns: 1fr;
+        gap: 10px;
     }
 
     .section-content {
-        padding: 16px;
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    input, select {
+        font-size: 14px;
+        padding: 11px 12px;
+    }
+
+    .bulk-submit-wrap {
+        max-width: 100%;
     }
 }
 </style>
@@ -524,7 +732,7 @@ tr:last-child td {
             <header class="topbar">
                 <div class="topbar-title">
                     <h2 id="activeSectionTitle">ড্যাশবোর্ড — প্রোডাক্ট আপলোড</h2>
-                    <p id="activeSectionSubtitle">নতুন প্রোডাক্ট যুক্ত করুন</p>
+                    <p id="activeSectionSubtitle">নতুন সিঙ্গেল প্রোডাক্ট আপলোড করুন</p>
                 </div>
                 <button class="menu-toggle-btn" onclick="toggleSidebar()">☰ Menu</button>
             </header>
@@ -533,25 +741,48 @@ tr:last-child td {
             <section id="uploadSection" class="section-content active">
                 <div class="section-header">
                     <h3>🛍️ Upload New Product</h3>
-                    <p>Add a single product to your ROXY storefront.</p>
+                    <p>Pick a photo directly from your device gallery and publish to ROXY.</p>
                 </div>
                 <div class="form-grid">
                     <input type="text" id="prodName" placeholder="Product Name (e.g. Stylish Shirt)">
                     <input type="number" id="prodPrice" placeholder="Regular Price (e.g. 750)">
                     <input type="number" id="prodDiscountPrice" placeholder="Discount Price (Optional e.g. 600)">
 
-                    <select id="prodCategory">
-                        <option value="Shirt">Shirt</option>
-                        <option value="PANT">PANT</option>
-                        <option value="T SHIRT">T SHIRT</option>
-                    </select>
+                    <!-- Category with + button -->
+                    <div>
+                        <div class="category-row">
+                            <select id="prodCategory">
+                                <option value="Shirt">Shirt</option>
+                                <option value="PANT">PANT</option>
+                                <option value="T SHIRT">T SHIRT</option>
+                            </select>
+                            <button type="button" class="plus-cat-btn" title="Add or manage custom category" onclick="toggleCustomCategoryBox()">+</button>
+                        </div>
+
+                        <div id="customCategoryBox" class="custom-cat-box">
+                            <div class="custom-cat-input-wrap">
+                                <input type="text" id="newCategoryInput" placeholder="New category (e.g. Winter, Underwear)">
+                                <button type="button" id="addCategoryBtn">Add</button>
+                            </div>
+                            <div id="customCategoryList" class="custom-cat-list"></div>
+                        </div>
+                    </div>
 
                     <select id="prodStockStatus">
                         <option value="In Stock">In Stock (স্টকে আছে)</option>
                         <option value="Stock Out">Stock Out (সম্পূর্ণ স্টক আউট)</option>
                     </select>
 
-                    <input type="text" id="prodImg" placeholder="Image URL (ImgBB / Direct Link)">
+                    <!-- Direct Gallery Image Upload -->
+                    <div class="gallery-upload-box">
+                        <input type="file" id="prodImgFile" accept="image/*" style="display:none;">
+                        <input type="hidden" id="prodImg">
+                        <button type="button" class="gallery-upload-btn" id="pickSingleImgBtn">🖼️ Upload Image (Gallery / Photos)</button>
+                        <div class="single-img-preview" id="singleImgPreviewBox">
+                            <img id="singleImgPreview" src="" alt="Preview">
+                            <span id="singleImgName">Image ready</span>
+                        </div>
+                    </div>
 
                     <div class="form-full">
                         <button id="uploadBtn">Upload Product 🚀</button>
@@ -612,13 +843,14 @@ tr:last-child td {
             <section id="bulkUploadSection" class="section-content">
                 <div class="section-header">
                     <h3>📚 Bulk Product Upload</h3>
-                    <p>Add multiple products at once (8–10+ items) just like single upload.</p>
+                    <p>Upload multiple products at once using gallery images directly (no links needed).</p>
                 </div>
 
                 <div class="bulk-toolbar">
                     <button type="button" class="secondary-btn" onclick="addBulkRow()">+ Add 1 Row</button>
                     <button type="button" class="secondary-btn" onclick="addBulkRows(5)">+ Add 5 Rows</button>
                     <button type="button" class="secondary-btn" onclick="resetBulkRows(8)">Reset to 8 Rows</button>
+                    <button type="button" class="secondary-btn" onclick="toggleCustomCategoryBox()">+ Manage Categories</button>
                 </div>
 
                 <div class="table-wrap">
@@ -631,7 +863,7 @@ tr:last-child td {
                                 <th>Discount Price</th>
                                 <th>Category</th>
                                 <th>Stock Status</th>
-                                <th>Image URL</th>
+                                <th>Upload Image</th>
                                 <th>Remove</th>
                             </tr>
                         </thead>
@@ -651,7 +883,7 @@ tr:last-child td {
     const sectionMeta = {
         uploadSection: {
             title: "ড্যাশবোর্ড — প্রোডাক্ট আপলোড",
-            subtitle: "নতুন সিঙ্গেল প্রোডাক্ট আপলোড করুন"
+            subtitle: "গ্যালারি থেকে ছবি নিয়ে নতুন প্রোডাক্ট আপলোড করুন"
         },
         manageProductSection: {
             title: "ড্যাশবোর্ড — প্রোডাক্ট ম্যানেজমেন্ট",
@@ -663,9 +895,13 @@ tr:last-child td {
         },
         bulkUploadSection: {
             title: "ড্যাশবোর্ড — বাল্ক আপলোড",
-            subtitle: "একসাথে একাধিক প্রোডাক্ট আপলোড করুন"
+            subtitle: "একসাথে একাধিক প্রোডাক্ট ও গ্যালারি ইমেজ আপলোড করুন"
         }
     };
+
+    const defaultCategories = ["Shirt", "PANT", "T SHIRT"];
+    let availableCategories = [...defaultCategories];
+    let customCategoryDocs = [];
 
     function showSection(sectionId) {
         const sections = document.querySelectorAll('.section-content');
@@ -701,7 +937,60 @@ tr:last-child td {
         overlay.classList.toggle('show', shouldOpen);
     }
 
+    function toggleCustomCategoryBox() {
+        const box = document.getElementById('customCategoryBox');
+        if (!box) return;
+        box.classList.toggle('open');
+        if (box.classList.contains('open')) {
+            showSection('uploadSection');
+            document.getElementById('newCategoryInput')?.focus();
+        }
+    }
+
+    function renderCategoryOptions() {
+        const singleSelect = document.getElementById('prodCategory');
+        const currentSingleVal = singleSelect ? singleSelect.value : 'Shirt';
+
+        if (singleSelect) {
+            singleSelect.innerHTML = availableCategories
+                .map(cat => `<option value="${cat}">${cat}</option>`)
+                .join('');
+            if (availableCategories.includes(currentSingleVal)) {
+                singleSelect.value = currentSingleVal;
+            }
+        }
+
+        const bulkSelects = document.querySelectorAll('.bulk-category');
+        bulkSelects.forEach(sel => {
+            const prevVal = sel.value || 'Shirt';
+            sel.innerHTML = availableCategories
+                .map(cat => `<option value="${cat}">${cat}</option>`)
+                .join('');
+            if (availableCategories.includes(prevVal)) {
+                sel.value = prevVal;
+            }
+        });
+
+        const listEl = document.getElementById('customCategoryList');
+        if (listEl) {
+            if (customCategoryDocs.length === 0) {
+                listEl.innerHTML = `<span style="font-size:12px;color:var(--text-muted);">No custom categories added yet.</span>`;
+            } else {
+                listEl.innerHTML = customCategoryDocs.map(item => `
+                    <span class="cat-chip">
+                        <span>${item.name}</span>
+                        <button type="button" title="Delete category" onclick="deleteCustomCategory('${item.id}', '${item.name.replace(/'/g, "\\'")}')">✕</button>
+                    </span>
+                `).join('');
+            }
+        }
+    }
+
     function createBulkRowHtml(rowNum) {
+        const catOptions = availableCategories
+            .map(cat => `<option value="${cat}">${cat}</option>`)
+            .join('');
+
         return `
             <tr class="bulk-row">
                 <td>${rowNum}</td>
@@ -710,9 +999,7 @@ tr:last-child td {
                 <td><input type="number" class="bulk-row-input bulk-discount" placeholder="Optional" min="0"></td>
                 <td>
                     <select class="bulk-row-input bulk-category">
-                        <option value="Shirt">Shirt</option>
-                        <option value="PANT">PANT</option>
-                        <option value="T SHIRT">T SHIRT</option>
+                        ${catOptions}
                     </select>
                 </td>
                 <td>
@@ -721,7 +1008,14 @@ tr:last-child td {
                         <option value="Stock Out">Stock Out</option>
                     </select>
                 </td>
-                <td><input type="text" class="bulk-row-input bulk-img" placeholder="https://..."></td>
+                <td>
+                    <div class="bulk-img-cell">
+                        <input type="file" class="bulk-file-input" accept="image/*" style="display:none;" onchange="handleBulkRowImage(this)">
+                        <input type="hidden" class="bulk-img">
+                        <button type="button" class="bulk-pick-btn" onclick="triggerBulkFile(this)">🖼️ Upload Image</button>
+                        <img class="bulk-thumb" src="" alt="Thumb">
+                    </div>
+                </td>
                 <td><button type="button" class="remove-row-btn" onclick="removeBulkRow(this)">✕</button></td>
             </tr>
         `;
@@ -769,10 +1063,16 @@ tr:last-child td {
         tbody.innerHTML = html;
     }
 
-    // Initialize 8 rows by default for quick bulk entry
+    function triggerBulkFile(btn) {
+        const cell = btn.closest('.bulk-img-cell');
+        const fileInput = cell?.querySelector('.bulk-file-input');
+        if (fileInput) fileInput.click();
+    }
+
     resetBulkRows(8);
+    renderCategoryOptions();
 </script>
 
 <script type="module" src="admin.js"></script>
 </body>
-</html>s
+</html>
