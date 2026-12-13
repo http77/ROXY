@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -342,6 +341,7 @@ header {
     height:320px;
     object-fit:cover;
     transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+    cursor: pointer;
 }
 
 .card:hover img {
@@ -368,6 +368,7 @@ header {
     padding:15px 15px 5px;
     font-size:21px;
     color: var(--text-primary);
+    cursor: pointer;
 }
 
 .price{
@@ -588,69 +589,6 @@ footer p{
 .sidebar a:hover{background:rgba(56, 189, 248, 0.2); color:#38bdf8;}
 .sidebar.open{left:0}
 
-.modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.75);
-    z-index: 3000;
-    justify-content: center;
-    align-items: center;
-}
-
-.modal-card {
-    background: #0b192c;
-    width: 90%;
-    max-width: 380px;
-    padding: 25px;
-    border-radius: 20px;
-    text-align: center;
-    color: white;
-    position: relative;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-}
-
-.close-modal {
-    position: absolute;
-    top: 12px;
-    right: 15px;
-    font-size: 22px;
-    color: #7dd3fc;
-    cursor: pointer;
-}
-
-.modal-card img {
-    width: 120px;
-    height: 120px;
-    border-radius: 15px;
-    object-fit: cover;
-    margin-bottom: 12px;
-    border: 2px solid #38bdf8;
-}
-
-.modal-card h3 { color: #7dd3fc; font-size: 14px; }
-.modal-card h2 { color: #f0f9ff; font-size: 22px; margin: 5px 0; }
-.modal-card p { color: #38bdf8; font-size: 15px; margin: 4px 0; }
-.modal-card span { color: #38bdf8; font-size: 14px; font-weight: bold; display: block; margin-top: 8px; }
-
-.modal-card .social-icons {
-    margin-top: 15px;
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-}
-
-.modal-card .social-icons img {
-    width: 36px;
-    height: 36px;
-    margin-bottom: 0;
-    border: none;
-}
-
 .floating-chat{
     position:fixed;
     bottom:20px;
@@ -774,18 +712,13 @@ footer p{
 <div id="sidebar" class="sidebar">
     <a href="javascript:void(0)" onclick="document.getElementById('sidebar').classList.remove('open')">✖ Close</a>
     <a href="index.html">🏠 Home</a>
-    
     <a href="Login.html" id="sidebarLoginBtn">👤 Login / Register</a>
-    
     <a href="javascript:void(0)" onclick="toggleTheme()">🌓 Dark/Light Mode</a>
     <a href="https://http77.github.io/ROXY/admin.html">⚙️ Admin Panel</a>
-   
 </div>
-
 
 <header>
     <div class="header-overlay"></div>
-
     <div class="header-content">
         <img src="images/LOGORXY.png" alt="ROXY Logo" class="header-logo">
     </div>
@@ -837,26 +770,12 @@ footer p{
 </div>
 
 <footer>
-
-<h2>Contact Us</h2>
-
-<p>
-Order Your Favourite Item Now
-</p>
-
-<a class="btn order fb-btn" href="https://www.facebook.com/share/14x8WKPLz35/?mibextid=wwXIfr">
-FACEBOOK
-</a>
-<a class="btn order wa-btn" href="https://wa.me/8801616568419">
-WHATSAPP
-</a>
-
-<div class="color-line"></div>
-
-<p style="margin-top:25px;color:transparent;">
-© 2026 ROXY
-</p>
-
+    <h2>Contact Us</h2>
+    <p>Order Your Favourite Item Now</p>
+    <a class="btn order fb-btn" href="https://www.facebook.com/share/14x8WKPLz35/?mibextid=wwXIfr">FACEBOOK</a>
+    <a class="btn order wa-btn" href="https://wa.me/8801616568419">WHATSAPP</a>
+    <div class="color-line"></div>
+    <p style="margin-top:25px;color:transparent;">© 2026 ROXY</p>
 </footer>
 
 <!-- FLOATING WHATSAPP CHAT -->
@@ -910,8 +829,11 @@ async function loadProducts() {
     try {
         const querySnapshot = await getDocs(collection(db, "products"));
         allProducts = [];
-        querySnapshot.forEach((doc) => {
-            allProducts.push(doc.data());
+        querySnapshot.forEach((docSnap) => {
+            allProducts.push({
+                id: docSnap.id,
+                ...docSnap.data()
+            });
         });
         await loadCategoriesOnHome();
         displayProducts(allProducts);
@@ -919,6 +841,32 @@ async function loadProducts() {
         console.error("Error loading products: ", error);
     }
 }
+
+window.openProductPage = function(prodId) {
+    const prod = allProducts.find(p => p.id === prodId);
+    if (!prod) {
+        window.location.href = `product.html?id=${encodeURIComponent(prodId)}`;
+        return;
+    }
+
+    const effectivePrice = (prod.discountPrice && Number(prod.discountPrice) > 0 && Number(prod.discountPrice) < Number(prod.price))
+        ? Number(prod.discountPrice)
+        : Number(prod.price);
+
+    try {
+        sessionStorage.setItem("roxySelectedProduct", JSON.stringify({
+            id: prod.id,
+            name: prod.name || "Product",
+            price: effectivePrice,
+            img: prod.img || "",
+            stockStatus: prod.stockStatus || "In Stock"
+        }));
+    } catch (e) {
+        console.warn("sessionStorage warning:", e);
+    }
+
+    window.location.href = `product.html?id=${encodeURIComponent(prod.id)}`;
+};
 
 window.displayProducts = function(products) {
     let grid = document.getElementById("productGrid");
@@ -951,14 +899,16 @@ window.displayProducts = function(products) {
             priceHTML = `<p class="price">৳${prod.price}</p>`;
         }
 
+        const safeName = String(prod.name || "").replace(/'/g, "\\'");
+
         grid.innerHTML += `
-            <div class="card product-card" data-category="${prod.category || 'Shirt'}">
+            <div class="card product-card" data-category="${prod.category || 'Shirt'}" data-prod-id="${prod.id}">
                 ${stockBadge}
-                <a href="product.html?name=${encodeURIComponent(prod.name)}&price=${effectivePrice}&img=${encodeURIComponent(prod.img)}"><img src="${prod.img}" alt="${prod.name}"></a>
-                <a href="product.html?name=${encodeURIComponent(prod.name)}&price=${effectivePrice}&img=${encodeURIComponent(prod.img)}" style="text-decoration:none; color:inherit;"><h2>${prod.name}</h2></a>
+                <img src="${prod.img}" alt="${safeName}" onclick="openProductPage('${prod.id}')">
+                <h2 onclick="openProductPage('${prod.id}')">${prod.name}</h2>
                 ${priceHTML}
                 <div class="card-buttons">
-                    <button class="add-cart-btn" ${disableBtn} onclick="addToCart('${prod.name}', ${effectivePrice})">${btnText}</button>
+                    <button class="add-cart-btn" ${disableBtn} onclick="addToCart('${safeName}', ${effectivePrice}, '${prod.id}')">${btnText}</button>
                 </div>
             </div>
         `;
@@ -995,7 +945,6 @@ let cart = [];
 
 function toggleTheme() {
     const currentTheme = document.body.getAttribute('data-theme');
-    
     if (currentTheme === 'light') {
         document.body.removeAttribute('data-theme');
         localStorage.setItem('theme', 'dark');
@@ -1020,8 +969,8 @@ function togglePopupSearch() {
     }
 }
 
-function addToCart(productName, price) {
-    cart.push({ name: productName, price: price });
+function addToCart(productName, price, prodId = "") {
+    cart.push({ name: productName, price: Number(price), id: prodId });
     updateCartUI();
     openCartDrawer();
 }
@@ -1040,7 +989,7 @@ function updateCartUI() {
     }
 
     cart.forEach((item, index) => {
-        total += item.price;
+        total += Number(item.price);
         container.innerHTML += `
             <div class="drawer-item">
                 <div>
@@ -1074,31 +1023,30 @@ function checkoutCartToOrderPage() {
         return;
     }
 
-    let names = cart.map(item => item.name).join(",");
-    let prices = cart.reduce((sum, item) => sum + item.price, 0);
-    
-    let images = cart.map(item => {
-        let card = Array.from(document.querySelectorAll('.product-card')).find(c => c.querySelector('h2').innerText.includes(item.name));
-        return card ? card.querySelector('img').src : 'images/b15.jpg';
-    }).join(",");
+    const totalSum = cart.reduce((sum, item) => sum + Number(item.price), 0);
+    const itemsPayload = cart.map(item => {
+        const card = Array.from(document.querySelectorAll('.product-card')).find(c =>
+            c.querySelector('h2') && c.querySelector('h2').innerText.trim() === item.name.trim()
+        );
+        const imgSrc = card && card.querySelector('img') ? card.querySelector('img').src : 'images/LOGOROXY.png';
+        return {
+            name: item.name,
+            price: Number(item.price),
+            img: imgSrc,
+            size: 'M'
+        };
+    });
 
-    window.location.href = `product.html?name=${encodeURIComponent(names)}&price=${prices}&img=${encodeURIComponent(images)}`;
-}
-
-function openOwnerModal() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('ownerModal').style.display = 'flex';
-}
-
-function closeOwnerModal() {
-    document.getElementById('ownerModal').style.display = 'none';
-}
-
-window.onclick = function(event) {
-    let modal = document.getElementById('ownerModal');
-    if (event.target == modal) {
-        modal.style.display = "none";
+    try {
+        sessionStorage.setItem("roxyCartCheckout", JSON.stringify({
+            items: itemsPayload,
+            total: totalSum
+        }));
+    } catch (e) {
+        console.warn("sessionStorage warning:", e);
     }
+
+    window.location.href = `product.html?checkout=cart`;
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -1111,23 +1059,21 @@ window.addEventListener('DOMContentLoaded', () => {
         loginBtn.onclick = async function() {
             if (confirm("Are you sure you want to logout?")) {
                 try {
-                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(async ({ initializeApp }) => {
-                        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js").then(async ({ getAuth, signOut }) => {
-                            const app = initializeApp({
-                                apiKey: "AIzaSyCyqVbz009_W67poKQgjHLuGsLQTUFHtHw",
-                                authDomain: "bahar-sports-f2a70.firebaseapp.com",
-                                projectId: "bahar-sports-f2a70",
-                                storageBucket: "bahar-sports-f2a70.firebasestorage.app",
-                                messagingSenderId: "254621686378",
-                                appId: "1:254621686378:web:4edfdf85c40362a51cc813"
-                            });
-                            const auth = getAuth(app);
-                            await signOut(auth);
-                            localStorage.removeItem('loggedInUser');
-                            alert("Logged out successfully!");
-                            window.location.reload();
-                        });
+                    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+                    const { getAuth, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+                    const app = initializeApp({
+                        apiKey: "AIzaSyCyqVbz009_W67poKQgjHLuGsLQTUFHtHw",
+                        authDomain: "bahar-sports-f2a70.firebaseapp.com",
+                        projectId: "bahar-sports-f2a70",
+                        storageBucket: "bahar-sports-f2a70.firebasestorage.app",
+                        messagingSenderId: "254621686378",
+                        appId: "1:254621686378:web:4edfdf85c40362a51cc813"
                     });
+                    const auth = getAuth(app);
+                    await signOut(auth);
+                    localStorage.removeItem('loggedInUser');
+                    alert("Logged out successfully!");
+                    window.location.reload();
                 } catch (error) {
                     localStorage.removeItem('loggedInUser');
                     window.location.reload();
@@ -1136,9 +1082,7 @@ window.addEventListener('DOMContentLoaded', () => {
         };
     }
 });
-
 </script>
 
 </body>
 </html>
-
