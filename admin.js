@@ -461,7 +461,10 @@ async function loadManageProducts() {
                         </select>
                     </td>
                     <td>
-                        <button class="table-confirm-btn" onclick="updateProduct('${prodId}', ${Number(prod.price)})">Update</button>
+                        <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                            <button class="table-confirm-btn" onclick="updateProduct('${prodId}', ${Number(prod.price)})">Update</button>
+                            <button class="remove-row-btn" onclick="deleteProductItem('${prodId}', '${String(prod.name || '').replace(/'/g, "\\'")}')">Delete</button>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -509,6 +512,22 @@ window.updateProduct = async function(prodId, regularPrice) {
 };
 
 // =====================================
+// DELETE PRODUCT
+// =====================================
+window.deleteProductItem = async function(prodId, prodName) {
+    if (!confirm(`Are you sure you want to delete "${prodName}"?`)) return;
+
+    try {
+        await deleteDoc(doc(db, "products", prodId));
+        document.getElementById(`prod-row-${prodId}`)?.remove();
+        alert("✅ Product deleted successfully!");
+    } catch (error) {
+        console.error("Error deleting product:", error);
+        alert("❌ Failed to delete product: " + error.message);
+    }
+};
+
+// =====================================
 // CONFIRM + DELETE ORDER
 // =====================================
 window.confirmAndDeleteOrder = async function(docId) {
@@ -525,4 +544,4 @@ window.confirmAndDeleteOrder = async function(docId) {
             alert("❌ Failed to delete the order.");
         }
     }
-};s
+};

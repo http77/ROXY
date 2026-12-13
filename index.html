@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -213,7 +214,7 @@ body::before {
 header {
     position: relative;
     margin-top: 85px;
-    height: 220px; /* হেডার এর উচ্চতা একটু বাড়িয়ে দেওয়া হলো */
+    height: 220px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -236,14 +237,12 @@ header {
     align-items: center;
 }
 
-/* Header Logo Style - পুরো হেডার জুড়ে বড় করার জন্য */
 .header-logo {
     width: 100%;
     height: 100%;
     max-height: 100%;
-    object-fit: cover; /* অথবা contain দিতে পারেন যদি পুরো ছবি দেখাতে চান */
+    object-fit: cover;
     filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5));
-    /* এখানে কোনো animation রাখা হয়নি */
 }
 .category-container{
     display:flex;
@@ -794,7 +793,8 @@ footer p{
 
 <!-- CATEGORY TABS FILTER -->
 <div class="category-container">
-    <button class="cat-btn active" onclick="filterCategory('Shirt', this)">Shirt</button>
+    <button class="cat-btn active" onclick="filterCategory('All', this)">All</button>
+    <button class="cat-btn" onclick="filterCategory('Shirt', this)">Shirt</button>
     <button class="cat-btn" onclick="filterCategory('PANT', this)">PANT</button>
     <button class="cat-btn" onclick="filterCategory('T SHIRT', this)">T SHIRT</button>
 </div>
@@ -897,7 +897,7 @@ async function loadCategoriesOnHome() {
             }
         });
 
-        const allCats = [...defaultCats, ...customCats];
+        const allCats = ["All", ...defaultCats, ...customCats];
         container.innerHTML = allCats.map((cat, idx) => `
             <button class="cat-btn ${idx === 0 ? 'active' : ''}" onclick="filterCategory('${cat.replace(/'/g, "\\'")}', this)">${cat}</button>
         `).join('');
@@ -971,6 +971,11 @@ window.filterCategory = function(category, btn) {
         buttons[i].classList.remove('active');
     }
     btn.classList.add('active');
+
+    if (category === "All") {
+        displayProducts(allProducts);
+        return;
+    }
 
     let filtered = allProducts.filter(p => (p.category || 'Shirt') === category);
     displayProducts(filtered);
